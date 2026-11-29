@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión Supermercado</title>
+</head>
+<body style="margin:0;background:#12352a;">
+
+<!-- ===================================================================
+     ВСТАВЛЯТЬ НА САЙТ ОТСЮДА (от <div id="smg"> до последнего </script>)
+     Всё, что нужно менять (продукты, список, вопросы кассира, время),
+     лежит в начале <script> в блоке «НАСТРОЙКИ ИГРЫ».
+     =================================================================== -->
+<div id="smg">
+<style>
+/*
+  VOICE   игровая, тёплая, праздничная — испанский «súper» в декабре
+  IDEA    настоящий магазин: отдел-сцена, полки с товаром, корзина, касса
+  PICTURE Альберто в отделе + деревянные полки с продуктами + плетёная корзина
+  COLOUR  хвойно-зелёный фон, кремовые полки, красный акцент, золотые огоньки
+  TYPE    Rubik (кириллица + испанские знаки), крупные кнопки
+*/
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap');
+#smg{--green:#174a39;--green2:#0f3328;--cream:#fbf5e9;--wood:#b9824d;--wood2:#8a5a2f;--red:#d33a2c;--gold:#f2c14e;--ink:#1d2622;
+  font-family:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:880px;margin:0 auto;background:var(--green);color:#fff;
+  border-radius:18px;overflow:hidden;position:relative;box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:16px;line-height:1.45}
+#smg *,#smg *::before,#smg *::after{box-sizing:border-box;min-width:0}
+#smg button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#smg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#smg img{display:block}
+
+/* --- верхняя панель --- */
+.smg-top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--green2);flex-wrap:wrap;
+  background-image:radial-gradient(circle at 8% 50%,rgba(242,193,78,.25) 0 3px,transparent 4px),radial-gradient(circle at 30% 20%,rgba(211,58,44,.35) 0 3px,transparent 4px),radial-gradient(circle at 62% 70%,rgba(242,193,78,.25) 0 3px,transparent 4px),radial-gradient(circle at 88% 30%,rgba(211,58,44,.35) 0 3px,transparent 4px)}
+.smg-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;margin-right:auto}
+.smg-title img{height:30px;width:auto}
+.smg-hud{display:flex;gap:8px;flex-wrap:wrap}
+.smg-pill{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.smg-pill.warn{background:var(--red);border-color:var(--red);animation:smgBlink 1s infinite}
+@keyframes smgBlink{50%{opacity:.6}}
+
+/* --- отделы --- */
+.smg-depts{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--green);scrollbar-width:thin}
+.smg-dept{flex:none;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;font-weight:500;font-size:14px;min-height:40px;position:relative}
+.smg-dept.on{background:var(--cream);color:var(--green);border-color:var(--cream);font-weight:700}
+#smg .smg-dept .dot{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font-size:11px;border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px;font-weight:700}
+
+/* --- сцена отдела --- */
+.smg-scene{position:relative;background-size:cover;background-position:center;display:grid;
+  grid-template-columns:minmax(0,.85fr) minmax(0,2fr);grid-template-areas:"alb shelf" "alb bask";gap:10px;padding:14px;min-height:460px}
+.smg-scene::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,51,40,.15),rgba(15,51,40,.45));pointer-events:none}
+.smg-scene>*{position:relative}
+.smg-alb{grid-area:alb;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.smg-alb img,.smg-photo{max-height:290px;width:auto;max-width:100%;border:7px solid #fffdf7;border-bottom-width:20px;border-radius:3px;box-shadow:0 10px 22px rgba(0,0,0,.5);transform:rotate(-2deg);transition:transform .25s;background:#222}
+.smg-alb img.bump{transform:translateY(-6px) rotate(1deg)}
+.smg-bubble{background:#fff;color:var(--ink);border-radius:16px;padding:8px 12px;font-size:14px;font-weight:500;margin-bottom:8px;position:relative;max-width:220px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.25);min-height:38px}
+.smg-bubble::after{content:"";position:absolute;bottom:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.smg-bubble:empty{visibility:hidden}
+.smg-bubble small{display:block;font-size:12.5px;font-weight:400;color:#62716a;margin-top:2px;line-height:1.3}
+.smg-quote small{display:block;font-style:normal;font-size:14px;color:#62716a;margin-top:8px;line-height:1.45}
+
+.smg-shelves{grid-area:shelf;align-self:start;background:rgba(251,245,233,.94);border-radius:14px;padding:10px 10px 4px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));row-gap:8px;box-shadow:0 10px 24px rgba(0,0,0,.35);border:4px solid var(--wood2)}
+.smg-slot{position:relative;height:112px;border:0;background:transparent;padding:0 4px 16px;display:flex;align-items:flex-end;justify-content:center}
+.smg-slot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(180deg,var(--wood) 0 55%,var(--wood2) 55%);box-shadow:0 3px 4px rgba(0,0,0,.2)}
+.smg-slot img{width:84px;height:84px;object-fit:contain;mix-blend-mode:multiply;transition:transform .2s}
+.smg-slot:hover img{transform:translateY(-3px)}
+.smg-slot.sel{background:radial-gradient(ellipse at 50% 62%,rgba(211,58,44,.28),transparent 68%)}
+.smg-slot.sel img{transform:translateY(-10px) scale(1.08)}
+.smg-slot.sel::before{content:"";position:absolute;left:8%;right:8%;bottom:14px;height:10px;border-radius:50%;background:rgba(211,58,44,.35)}
+.smg-slot.gone img{opacity:.12;filter:grayscale(1)}
+.smg-slot.gone{cursor:default}
+
+.smg-bask{grid-area:bask;justify-self:end;align-self:end;display:flex;align-items:flex-end;gap:10px}
+.smg-hint{background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px;margin-bottom:20px;opacity:0;transform:translateX(10px);transition:.25s;pointer-events:none}
+.smg-hint.on{opacity:1;transform:none}
+.smg-basket{width:136px;height:136px;border:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fffdf7 0 55%,#efe3c9 70%);padding:14px;position:relative;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.smg-basket img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .2s}
+.smg-basket.ready{animation:smgWiggle .9s infinite;box-shadow:0 0 0 5px var(--red),0 10px 22px rgba(0,0,0,.45)}
+.smg-basket.bounce{animation:smgBounce .4s}
+@keyframes smgWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) scale(1.04)}75%{transform:rotate(4deg) scale(1.04)}}
+@keyframes smgBounce{50%{transform:scale(1.15)}}
+#smg .smg-basket b{position:absolute;top:0;right:0;background:var(--gold);color:var(--ink);border-radius:999px;min-width:30px;height:30px;line-height:30px;font-size:16px;font-weight:800;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+
+/* --- панель под сценой --- */
+.smg-bar{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--green2);flex-wrap:wrap}
+.smg-btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:15px;min-height:46px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.smg-btn svg{width:18px;height:18px;flex:none}
+.smg-btn.cream{background:var(--cream);color:var(--green)}
+.smg-btn.red{background:var(--red);color:#fff}
+.smg-btn.gold{background:var(--gold);color:var(--ink)}
+.smg-btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.smg-btn[disabled]{opacity:.45;cursor:not-allowed}
+.smg-bar .smg-btn.red{margin-left:auto}
+
+.smg-tray{background:var(--cream);color:var(--ink);padding:10px 14px 14px}
+.smg-tray h4{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--green)}
+.smg-tray h4 span{font-weight:400;color:#5c6b64}
+.smg-tray-items{display:flex;gap:8px;overflow-x:auto;min-height:72px;align-items:center;padding:2px}
+.smg-thumb{flex:none;width:68px;height:68px;border-radius:12px;border:2px solid #e3d6bd;background:#fff;padding:4px;position:relative}
+.smg-thumb img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.smg-thumb::after{content:"↩";position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:13px;line-height:22px;text-align:center}
+.smg-empty{color:#7b877f;font-size:14px}
+
+.smg-ghost{position:fixed;z-index:9999;pointer-events:none;object-fit:contain;background:#fff;border-radius:12px;padding:4px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+
+/* --- экраны-карточки --- */
+.smg-screen{min-height:520px;background-size:cover;background-position:center;padding:18px;display:flex;align-items:center;justify-content:center;position:relative}
+.smg-screen::before{content:"";position:absolute;inset:0;background:rgba(15,51,40,.55)}
+.smg-card{position:relative;background:var(--cream);color:var(--ink);border-radius:18px;padding:22px;max-width:640px;width:100%;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.smg-card h2{margin:0 0 6px;font-size:clamp(26px,5vw,36px);line-height:1.05;color:var(--green);font-weight:800;text-wrap:balance}
+.smg-card p{margin:8px 0}
+.smg-ru{color:#5c6b64;font-size:14px}
+.smg-start{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.smg-start img{width:150px;height:auto}
+.smg-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.smg-mode{border:2px solid #e3d6bd;background:#fff;border-radius:14px;padding:14px;text-align:left;color:var(--ink)}
+.smg-mode:hover{border-color:var(--green)}
+.smg-mode strong{display:block;font-size:17px;color:var(--green)}
+.smg-mode.hard strong{color:var(--red)}
+.smg-mode span{font-size:13px;color:#5c6b64}
+
+/* --- касса --- */
+.smg-till{min-height:540px;background-size:cover;background-position:center;padding:14px;position:relative;display:flex;flex-direction:column;gap:10px}
+.smg-till::before{content:"";position:absolute;inset:0;background:rgba(15,51,40,.5)}
+.smg-till>*{position:relative}
+.smg-till-head{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.smg-chat{flex:1;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:4px}
+.smg-msg{max-width:80%;padding:9px 13px;border-radius:16px;font-size:15px;color:var(--ink);background:#fff;animation:smgIn .3s}
+.smg-msg small{display:block;font-size:12px;font-weight:700;color:var(--red);margin-bottom:2px}
+.smg-msg.me{align-self:flex-end;background:var(--gold)}
+.smg-msg.me small{color:var(--green)}
+.smg-msg.note{align-self:flex-start;background:transparent;color:#fff;font-style:italic;font-size:14px;padding:0 6px}
+@keyframes smgIn{from{opacity:0;transform:translateY(6px)}}
+.smg-answers{display:grid;gap:8px}
+.smg-opt{border:2px solid transparent;background:var(--cream);color:var(--ink);border-radius:12px;padding:12px 14px;text-align:left;font-size:15px;min-height:46px}
+.smg-opt:hover{border-color:var(--gold)}
+
+/* --- итог --- */
+.smg-result{padding:18px;background:var(--cream);color:var(--ink)}
+.smg-blanca{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:16px}
+.smg-blanca img{width:120px;height:auto;border:6px solid #fff;border-bottom-width:16px;border-radius:3px;box-shadow:0 6px 14px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.smg-quote{background:#fff;border-radius:16px;padding:14px 16px;font-size:16px;font-style:italic;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.smg-scores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.smg-score{background:#fff;border-radius:14px;padding:10px 12px;border:2px solid #e3d6bd}
+.smg-score.total{background:var(--green);color:#fff;border-color:var(--green)}
+.smg-score small{display:block;font-size:13px;opacity:.8}
+.smg-score b{font-size:clamp(22px,4vw,30px);font-weight:800;font-variant-numeric:tabular-nums}
+.smg-sec h3{margin:18px 0 8px;font-size:18px;color:var(--green)}
+.smg-row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:6px;border-left:5px solid #e3d6bd}
+.smg-row img{width:56px;height:56px;object-fit:contain;mix-blend-mode:multiply}
+.smg-row.ok{border-left-color:#2e8b57}.smg-row.bad{border-left-color:var(--red)}.smg-row.miss{border-left-color:var(--gold)}
+.smg-row p{margin:0;font-size:14px}
+.smg-row p b{font-size:15px}
+.smg-pol{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;border-left:5px solid #e3d6bd;font-size:14px}
+.smg-pol.s2{border-left-color:#2e8b57}.smg-pol.s1{border-left-color:var(--gold)}.smg-pol.s0{border-left-color:var(--red)}
+.smg-pol q{font-weight:700;quotes:"«" "»"}
+
+/* --- модальное окно --- */
+.smg-modal{position:absolute;inset:0;background:rgba(10,30,24,.82);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.smg-modal.on{display:flex}
+.smg-mbox{background:var(--cream);color:var(--ink);border-radius:18px;padding:18px;max-width:460px;width:100%;max-height:92%;overflow-y:auto;text-align:center}
+.smg-mbox h3{margin:0 0 8px;color:var(--green);font-size:22px}
+.smg-mbox img{max-width:100%;height:auto;border-radius:8px;margin:8px auto}
+.smg-mbox .smg-btn{margin:6px 4px 0}
+.smg-player{display:flex;align-items:center;gap:10px;margin:8px 0;text-align:left}
+.smg-player .smg-btn{margin:0;flex:none;min-width:128px}
+.smg-prog{flex:1;height:8px;border-radius:99px;background:#e3d6bd;overflow:hidden}
+.smg-prog i{display:block;height:100%;width:0;background:var(--red);transition:width .25s linear}
+#smg-ptime{font-variant-numeric:tabular-nums;font-size:14px;color:#5c6b64;width:36px}
+
+@media (max-width:600px){
+  .smg-scene{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"shelf shelf" "alb bask";padding:10px;min-height:0}
+  .smg-alb img,.smg-alb img.bump{max-height:170px;border-width:5px;border-bottom-width:14px}
+  .smg-bubble{font-size:13px;max-width:170px}
+  .smg-shelves{grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 6px 2px}
+  .smg-slot{height:96px}.smg-slot img{width:70px;height:70px}
+  .smg-basket{width:112px;height:112px;padding:12px}
+  .smg-hint{display:none}
+  .smg-start{grid-template-columns:1fr;text-align:center}.smg-start img{margin:0 auto;width:110px}
+  .smg-modes{grid-template-columns:1fr}
+  .smg-scores{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .smg-blanca{grid-template-columns:80px minmax(0,1fr)}.smg-blanca img{width:80px}
+  .smg-bar .smg-btn{flex:1 1 auto}
+  .smg-msg{max-width:90%}
+}
+@media (prefers-reduced-motion:reduce){#smg *{animation:none!important;transition:none!important}}
+</style>
+
+<div class="smg-top">
+  <div class="smg-title"><span>Misión Supermercado</span><img id="smg-logo" alt=""></div>
+  <div class="smg-hud" id="smg-hud"></div>
+</div>
+<div id="smg-stage"></div>
+<div class="smg-modal" id="smg-modal"><div class="smg-mbox" id="smg-mbox"></div></div>
+</div>
+
+<script>
+{
+/* =====================================================================
+   НАСТРОЙКИ ИГРЫ — всё, что можно менять без программиста
+   ===================================================================== */
+/* =====================================================================
+   КАРТИНКИ И ЗВУК
+   Сейчас все картинки и звук берутся из папки img в репозитории GitHub
+   (адрес в BASE). Если очистить BASE (''), игра возьмёт старые ссылки из LINKS
+   (postimg) — но для новых картинок там ссылок нет.
+   ===================================================================== */
+const BASE = 'https://cdn.jsdelivr.net/gh/kseniaespanol-sys/reto_supermercado_juego@main/img/';
+const LINKS = {
+  jamonecitos: 'https://i.postimg.cc/BXBqpKcj/jamonecitos-de-pollo.png',
+  jamon_cocido: 'https://i.postimg.cc/YhzpRWf7/jamo-n-cocido-de-pollo.png',
+  jamon: 'https://i.postimg.cc/fJfwC9jZ/jamo-n.png',
+  salchichas: 'https://i.postimg.cc/XZp4nDM9/salchichas-de-pollo.png',
+  magdalenas: 'https://i.postimg.cc/ZWfJtzQS/magdalenas.png',
+  surtido_bollos: 'https://i.postimg.cc/Y4Zk0fk6/surtido-de-bollos.png',
+  pizza: 'https://i.postimg.cc/75Bq8rR6/pizza-margarita.png',
+  macarones: 'https://i.postimg.cc/CRMwQxmt/macarones.png',
+  baguete: 'https://i.postimg.cc/7CWP7r1R/baguete.png',
+  barquillos: 'https://i.postimg.cc/rdPyW2Gb/barquillos.png',
+  colacao: 'https://i.postimg.cc/MXRZc4nj/cola-cao.png',
+  cocacola: 'https://i.postimg.cc/WtrpDKdq/coca-cola.png',
+  chocolate: 'https://i.postimg.cc/WDCjz6jK/tabla-de-chocolate.png',
+  cafe_grano: 'https://i.postimg.cc/MfyzhcCd/cafe-en-grano.png',
+  cafe_molido: 'https://i.postimg.cc/m1QT0cvd/cafe-molido.png',
+  cafe_capsulas: 'https://i.postimg.cc/kRx7kV0c/cafe-en-ca-psulas.png',
+  te: 'https://i.postimg.cc/PL9hJzhR/te-de-manzanilla.png',
+  guisantes: 'https://i.postimg.cc/8jSpLHWQ/guisante.png',
+  alubia: 'https://i.postimg.cc/94nXTHPN/alubia-blanca.png',
+  garbanzo: 'https://i.postimg.cc/0bsk7fSc/garbanzo.png',
+  guiso: 'https://i.postimg.cc/nCJFqk7J/guiso-lentejas.png',
+  copos_maiz: 'https://i.postimg.cc/3Wpry6kB/copos-de-mai-z.png',
+  maiz_lata: 'https://i.postimg.cc/nXdnbfWt/mai-z-en-lata.png',
+  palomitas: 'https://i.postimg.cc/tsr9QGc9/palomitas-de-mai-z.png',
+  avena: 'https://i.postimg.cc/z3WDLMyn/copos-de-avena.png',
+  queso_manchego: 'https://i.postimg.cc/DW8n7YVb/queso-manchego.png',
+  queso_vaca: 'https://i.postimg.cc/mctBT6xD/queso-comu-n-de-vaca.png',
+  queso_cabra: 'https://i.postimg.cc/zLV8qPm3/queso-de-cabra.png',
+  leche_vaca: 'https://i.postimg.cc/tgYGyRPk/leche-de-vaca.png',
+  yogures: 'https://i.postimg.cc/tgYGyRPB/surtido-de-yogures.png',
+  salmon_rodajas: 'https://i.postimg.cc/QBHhjnLp/rodajas-de-salmo-n.png',
+  salmon_lomo: 'https://i.postimg.cc/87kT0zty/lomo-salmo-n.png',
+  salmon_ahumado: 'https://i.postimg.cc/cK2ZCMZY/salmo-n-ahumado.png',
+  sushi: 'https://i.postimg.cc/3yV7NC7j/sushi.png',
+  maria_magdalena: 'https://i.postimg.cc/RWPv5xYM/mari-a-magdalena.png',
+  barquito: 'https://i.postimg.cc/3ycrpQjz/barquito.png',
+  bote_barca: 'https://i.postimg.cc/wRK6f5GD/bote-barca.png',
+  cola_alt: 'https://i.postimg.cc/yW96J5DR/cola.png',
+  jabon: 'https://i.postimg.cc/D8P26XdT/jabo-n-natural.png',
+  bocadillo: 'https://i.postimg.cc/N2hgJ8zm/bocadillo.png',
+  pollo_asado: 'https://i.postimg.cc/Y4hMtycM/pollo-asado.png',
+  cebollas: 'https://i.postimg.cc/rd3csCcS/surtido-de-cebollas.png',
+  berenjena: 'https://i.postimg.cc/vgxYt2Xj/berenjena.png',
+  remolacha: 'https://i.postimg.cc/94rCcN3Z/remolacha.png',
+  calabacin: 'https://i.postimg.cc/YL1tJ45J/calabaci-n.png',
+  ensalada_verde: 'https://i.postimg.cc/D8Tv1gG9/ensalada-verde.png',
+  lechuga: 'https://i.postimg.cc/YvXtKBsb/lechuga.png',
+  lechuga_china: 'https://i.postimg.cc/sMf3Ngww/lechuga-china.png',
+  bg_carniceria: 'https://i.postimg.cc/hhx4JwXX/carniceri-a.png',
+  bg_panaderia: 'https://i.postimg.cc/K1RfrZNh/panaderi-a.png',
+  bg_almacen: 'https://i.postimg.cc/zy6jx92Z/almace-n.png',
+  bg_lacteos: 'https://i.postimg.cc/sv4Vmh9W/la-cteos-y-postres.png',
+  bg_pescaderia: 'https://i.postimg.cc/CRXNcWPm/pescaderi-a.png',
+  bg_bazar: 'https://i.postimg.cc/hvC0SnVk/bazar.png',
+  bg_comidas: 'https://i.postimg.cc/W4hcjprY/comidas-listas.png',
+  bg_verduleria: 'https://i.postimg.cc/gxQDgfS4/verduleri-a.png',
+  bg_caja: 'https://i.postimg.cc/fJWBy7Sf/en-la-caja.png',
+  logo: 'https://i.postimg.cc/V6YLhvpv/logo-for-game.png',
+  list: 'https://i.postimg.cc/vmcwM893/lista-de-compras-escrita-por-Blanca.png',
+  albertoHappy: 'https://i.postimg.cc/FfRs7HSs/Alberto-feliz.png',
+  albertoLost: 'https://i.postimg.cc/94nXTHPD/Alberto-perdido.png',
+  albertoCalm: 'https://i.postimg.cc/8F0kWgdv/Alberto-tranquilo-y-satisfecho.png',
+  blancaHappy: 'https://i.postimg.cc/sGFV6PNS/Blanca-feli-z.png',
+  blancaAngry: 'https://i.postimg.cc/9w3W8Pnw/Blanca-enojada.png',
+  audio: 'https://raw.githubusercontent.com/blablaespanish-ksesev/desaf-o-en-el-supermercado-/main/audio-blanca.mp3',
+  albertoThink: '',
+  cesta: '',
+  ensaladilla: '',
+  voice: ''
+};
+const A = {};
+Object.keys(LINKS).forEach(k => { A[k] = BASE ? BASE + k + (k === 'audio' ? '.mp3' : '.webp') : LINKS[k]; });
+
+const CONFIG = {
+  time: 420,            // время на покупки, в секундах (420 = 7 минут)
+  listOpens: 0,         // Modo fácil: сколько раз можно открыть список (0 = без ограничений)
+  audioListens: 3,      // Modo difícil: сколько раз можно прослушать голосовое
+  battery: [15, 10, 5, 1],   // заряд телефона после каждого прослушивания
+  listImg: A.list,
+  audio: A.audio,
+  voiceImg: A.voice,
+  basketImg: A.cesta,
+  tillBg: A.bg_caja,
+  cashier: 'Lola',
+  // баллы
+  ptsRight: 10, ptsWrong: -5, ptsPolite: 5, ptsPer10sec: 1
+};
+
+const IMG = {
+  albertoHappy: A.albertoHappy, albertoThink: A.albertoThink, albertoLost: A.albertoLost, albertoCalm: A.albertoCalm,
+  blancaHappy: A.blancaHappy, blancaAngry: A.blancaAngry
+};
+
+/* Продукты. target:true — продукт есть в списке Бланки.
+   trap — с каким продуктом из списка его легко спутать; tip — объяснение после игры. */
+const DEPTS = [
+ { id:'carniceria', name:'Carnicería', bg:A.bg_carniceria, items:[
+  { id:'jamonecitos', es:'jamonecitos de pollo', ru:'куриные голени', target:true, img:A.jamonecitos, price:4.50 },
+  { id:'jamon_cocido', es:'jamón cocido de pollo', ru:'куриная ветчина', trap:'jamonecitos', tip:'Jamón cocido — варёная ветчина. Голени — jamonecitos de pollo.', img:A.jamon_cocido, price:5.20 },
+  { id:'jamon', es:'jamón', ru:'хамон', trap:'jamonecitos', tip:'Jamón — хамон, а jamonecitos de pollo — куриные голени. Похоже, но совсем другое мясо.', img:A.jamon, price:18.00 },
+  { id:'salchichas', es:'salchichas de pollo', ru:'куриные сосиски', img:A.salchichas, price:3.20 }
+ ]},
+ { id:'panaderia', name:'Panadería', bg:A.bg_panaderia, items:[
+  { id:'magdalenas', es:'magdalenas', ru:'кексы-магдалены', target:true, img:A.magdalenas, price:2.20 },
+  { id:'surtido_bollos', es:'surtido de bollos', ru:'ассорти сладкой выпечки', target:true, img:A.surtido_bollos, price:3.50 },
+  { id:'pizza', es:'pizza margarita', ru:'пицца', img:A.pizza, price:4.00 },
+  { id:'macarones', es:'macarons', ru:'пирожные макарон', tip:'Macarons — пирожные. Не путайте с macarrones — макароны!', img:A.macarones, price:5.50 },
+  { id:'baguete', es:'baguette', ru:'багет', img:A.baguete, price:1.50 },
+  { id:'barquillos', es:'barquillos', ru:'вафельные трубочки', target:true, img:A.barquillos, price:1.90 }
+ ]},
+ { id:'almacen', name:'Almacén', bg:A.bg_almacen, items:[
+  { id:'colacao', es:'Cola Cao', ru:'какао-напиток', target:true, img:A.colacao, price:3.80 },
+  { id:'cocacola', es:'Coca-Cola', ru:'кока-кола', trap:'colacao', tip:'Cola Cao — какао для завтрака, а не газировка.', img:A.cocacola, price:1.80 },
+  { id:'chocolate', es:'tableta de chocolate', ru:'плитка шоколада', img:A.chocolate, price:2.00 },
+  { id:'cafe_grano', es:'café en grano', list:'café natural no molido', ru:'кофе в зёрнах', target:true, img:A.cafe_grano, price:5.40 },
+  { id:'cafe_molido', es:'café molido', ru:'молотый кофе', trap:'cafe_grano', tip:'Molido — молотый. А в списке «café natural NO molido» — не молотый, то есть в зёрнах.', img:A.cafe_molido, price:4.80 },
+  { id:'cafe_capsulas', es:'café en cápsulas', ru:'кофе в капсулах', trap:'cafe_grano', tip:'Cápsulas — капсулы. В списке «café natural no molido» — кофе в зёрнах.', img:A.cafe_capsulas, price:4.20 },
+  { id:'te', es:'té de manzanilla', ru:'ромашковый чай', tip:'Manzanilla — ромашка (а manzana — яблоко).', img:A.te, price:2.50 },
+  { id:'guisantes', es:'guisantes', list:'guisante enlatado', ru:'зелёный горошек в банке', target:true, img:A.guisantes, price:1.40 },
+  { id:'alubia', es:'alubias blancas', ru:'белая фасоль', trap:'guisantes', tip:'Alubias — фасоль. Guisantes — зелёный горошек.', img:A.alubia, price:1.30 },
+  { id:'garbanzo', es:'garbanzos', ru:'нут', trap:'guisantes', tip:'Garbanzos — нут. Guisantes — горошек.', img:A.garbanzo, price:1.20 },
+  { id:'guiso', es:'guiso de lentejas', ru:'тушёная чечевица', tip:'Guiso — рагу, тушёное блюдо, а не суп.', img:A.guiso, price:2.00 },
+  { id:'copos_maiz', es:'copos de maíz', ru:'кукурузные хлопья', target:true, img:A.copos_maiz, price:2.10 },
+  { id:'maiz_lata', es:'maíz en lata', ru:'консервированная кукуруза', trap:'copos_maiz', tip:'Maíz en lata — кукуруза в банке. Хлопья — copos.', img:A.maiz_lata, price:1.60 },
+  { id:'palomitas', es:'palomitas de maíz', ru:'попкорн', trap:'copos_maiz', tip:'Palomitas — попкорн (буквально «голубки»!). Хлопья — copos.', img:A.palomitas, price:2.50 },
+  { id:'avena', es:'copos de avena', ru:'овсяные хлопья', trap:'copos_maiz', tip:'Avena — овёс. Нужны были copos de maíz — кукурузные.', img:A.avena, price:1.80 }
+ ]},
+ { id:'lacteos', name:'Lácteos', bg:A.bg_lacteos, items:[
+  { id:'queso_manchego', es:'queso manchego', ru:'овечий сыр манчего', target:true, img:A.queso_manchego, price:6.50 },
+  { id:'queso_vaca', es:'queso de vaca', ru:'коровий сыр', trap:'queso_manchego', tip:'Manchego делают из овечьего молока (oveja), а не из коровьего (vaca).', img:A.queso_vaca, price:4.00 },
+  { id:'queso_cabra', es:'queso de cabra', ru:'козий сыр', trap:'queso_manchego', tip:'Cabra — коза. Manchego — овечий сыр.', img:A.queso_cabra, price:5.50 },
+  { id:'leche_vaca', es:'leche de vaca', ru:'коровье молоко', img:A.leche_vaca, price:1.20 },
+  { id:'yogures', es:'surtido de yogures', ru:'йогурты', img:A.yogures, price:2.40 }
+ ]},
+ { id:'pescaderia', name:'Pescadería', bg:A.bg_pescaderia, items:[
+  { id:'salmon_rodajas', es:'rodajas de salmón', list:'dos rodajas de salmón', ru:'стейки лосося', target:true, img:A.salmon_rodajas, price:5.20 },
+  { id:'salmon_lomo', es:'lomo de salmón', ru:'филе лосося', trap:'salmon_rodajas', tip:'Lomo — филе (спинка). Rodajas — кругляши-стейки, нарезанные поперёк.', img:A.salmon_lomo, price:6.00 },
+  { id:'salmon_ahumado', es:'salmón ahumado', ru:'копчёный лосось', trap:'salmon_rodajas', tip:'Ahumado — копчёный. Нужны были rodajas — стейки.', img:A.salmon_ahumado, price:4.50 },
+  { id:'sushi', es:'sushi', ru:'суши', img:A.sushi, price:8.00 }
+ ]},
+ { id:'bazar', name:'Bazar', bg:A.bg_bazar, items:[
+  { id:'maria_magdalena', es:'María Magdalena', ru:'икона Марии Магдалины', trap:'magdalenas', tip:'María Magdalena — святая 🙂 А magdalenas — кексы.', img:A.maria_magdalena, price:0 },
+  { id:'barquito', es:'barquito', ru:'кораблик', trap:'barquillos', tip:'Barquito — кораблик. Barquillos — вафельные трубочки.', img:A.barquito, price:0 },
+  { id:'bote_barca', es:'bote / barca', ru:'лодка', trap:'barquillos', tip:'Bote, barca — лодка (а ещё bote — это банка!). Нужны были barquillos.', img:A.bote_barca, price:0 },
+  { id:'cola_alt', es:'cola (de ardilla)', ru:'хвост (беличий)', trap:'colacao', tip:'Cola — это ещё и хвост! Нужен был Cola Cao — какао.', img:A.cola_alt, price:1.50 },
+  { id:'jabon', es:'jabón natural', ru:'мыло', trap:'jamonecitos', tip:'Jabón [хабо́н] — мыло. Не путать с jamón!', img:A.jabon, price:1.80 }
+ ]},
+ { id:'comidas', name:'Comidas listas', bg:A.bg_comidas, items:[
+  { id:'bocadillo', es:'bocadillo', ru:'бутерброд на багете', trap:'surtido_bollos', tip:'Bocadillo — бутерброд. Bollos — сладкие булочки.', img:A.bocadillo, price:2.50 },
+  { id:'pollo_asado', es:'pollo asado', ru:'курица-гриль', img:A.pollo_asado, price:6.00 },
+  { id:'ensaladilla', es:'ensaladilla rusa', ru:'«русский салат», вроде оливье', trap:'ensalada_verde', tip:'Ensaladilla (rusa) — салат вроде оливье. Ensalada verde — микс салатных листьев.', img:A.ensaladilla, price:3.50 }
+ ]},
+ { id:'verduleria', name:'Verdulería', bg:A.bg_verduleria, items:[
+  { id:'cebollas', es:'surtido de cebollas', ru:'лук', img:A.cebollas, price:1.50 },
+  { id:'berenjena', es:'berenjenas', list:'1 kg de berenjenas', ru:'баклажаны', target:true, img:A.berenjena, price:2.20 },
+  { id:'remolacha', es:'remolacha', ru:'свёкла', trap:'berenjena', tip:'Remolacha — свёкла. Berenjena — баклажан.', img:A.remolacha, price:1.50 },
+  { id:'calabacin', es:'calabacín', ru:'кабачок', trap:'berenjena', tip:'Calabacín — кабачок. Berenjena — баклажан.', img:A.calabacin, price:2.00 },
+  { id:'ensalada_verde', es:'ensalada verde', ru:'микс салатных листьев', target:true, img:A.ensalada_verde, price:3.30 },
+  { id:'lechuga', es:'lechuga', ru:'кочан салата', trap:'ensalada_verde', tip:'Lechuga — кочан салата. Ensalada verde — готовый микс листьев.', img:A.lechuga, price:1.80 },
+  { id:'lechuga_china', es:'lechuga china', ru:'пекинская капуста', trap:'ensalada_verde', tip:'Lechuga china — пекинская капуста, не салатный микс.', img:A.lechuga_china, price:2.20 }
+ ]}
+];
+
+/* Касса: вопросы кассира. s = баллы вежливости (2 — естественно и вежливо, 1 — сойдёт, 0 — сухо/калька).
+   {total} подставляется суммой покупок. */
+const TILL = [
+ { q:'¡Hola, buenas tardes! ¿Qué tal?', a:[
+   { t:'¡Buenas tardes! Bien, gracias, ¿y usted?', s:2, why:'Поздоровались в ответ и спросили «а вы?» — так и принято.' },
+   { t:'Hola.', s:1, why:'Не ошибка, но сухо: на «¿qué tal?» принято ответить и спросить в ответ.' },
+   { t:'Normal.', s:0, why:'Калька с «нормально». По-испански «normal» звучит вяло, почти «так себе». Лучше: Bien, gracias.' } ]},
+ { q:'¿Ha encontrado todo lo que buscaba?', a:[
+   { t:'Sí, todo, muchas gracias.', s:2, why:'Коротко, естественно и с «gracias».' },
+   { t:'Sí.', s:0, why:'Голое «Sí» без «gracias» звучит резковато.' },
+   { t:'Sí, he encontrado todo lo que buscaba.', s:1, why:'Грамматически верно, но повторять вопрос целиком — как в учебнике. Хватит «Sí, todo, gracias».' } ]},
+ { q:'¿Tiene la tarjeta del súper?', a:[
+   { t:'No, no la tengo, gracias.', s:2, why:'Двойное «No, no la tengo» — так и говорят, а местоимение la заменяет «tarjeta».' },
+   { t:'No.', s:0, why:'Односложное «No» звучит как отказ разговаривать.' },
+   { t:'No tengo.', s:1, why:'Понятно, но без «la» звучит обрубленно: «No, no la tengo».' } ]},
+ { q:'¿Quiere bolsa?', a:[
+   { t:'Sí, una, por favor.', s:2, why:'Идеально: коротко и с «por favor».' },
+   { t:'No, gracias, llevo la mía.', s:2, why:'Отлично: «llevo la mía» — «у меня своя».' },
+   { t:'Quiero bolsa.', s:0, why:'Без артикля и без «por favor» звучит как требование. Лучше: Sí, una, por favor.' } ]},
+ { q:'Son {total}. ¿Cómo va a pagar?', a:[
+   { t:'Con tarjeta, por favor.', s:2, why:'«Con tarjeta» / «en efectivo» — стандарт.' },
+   { t:'Por tarjeta.', s:0, why:'Калька с «по карте». Правильно: con tarjeta.' },
+   { t:'Tarjeta.', s:1, why:'Поймут, но слишком коротко. Добавьте «con» и «por favor».' } ]},
+ { q:'¿Quiere el tique?', a:[
+   { t:'No, no hace falta, gracias.', s:2, why:'«No hace falta» — «не нужно», очень естественно.' },
+   { t:'Sí, por favor.', s:2, why:'Вежливо и просто.' },
+   { t:'No.', s:0, why:'Снова голое «No». Добавьте хотя бы «gracias».' } ]},
+ { q:'¡Gracias! ¡Felices fiestas!', a:[
+   { t:'¡Igualmente! ¡Felices fiestas!', s:2, why:'«¡Igualmente!» — «и вам того же», лучший ответ на пожелание.' },
+   { t:'Vale.', s:0, why:'«Vale» — «окей». На пожелание так не отвечают — будто вы не услышали.' },
+   { t:'Gracias.', s:1, why:'Нормально, но на пожелание принято ответить «¡Igualmente!».' } ]}
+];
+
+/* Реплики Альберто. ru — перевод, показывается только в Modo fácil. */
+const LINES = {
+  start:[{es:'¡Vamos! Blanca me ha dado la lista…', ru:'Вперёд! Бланка дала мне список…'},{es:'A ver qué necesitamos…', ru:'Посмотрим, что нам нужно…'}],
+  pick:[{es:'¿Será esto?', ru:'Может, это?'},{es:'Mmm… ¿esto?', ru:'Хм… это?'},{es:'¿Esto es lo que quiere Blanca?', ru:'Это то, что хочет Бланка?'}],
+  add:[{es:'¡A la cesta!', ru:'В корзину!'},{es:'¡Hecho!', ru:'Готово!'},{es:'Uno menos.', ru:'Одним меньше.'}],
+  back:[{es:'Mejor no…', ru:'Лучше не надо…'},{es:'Esto no era.', ru:'Это не то.'},{es:'¡Uy, me he equivocado!', ru:'Ой, я ошибся!'}],
+  noSel:{es:'Primero elige un producto.', ru:'Сначала выбери продукт.'},
+  late:{es:'¡Que cierran el súper!', ru:'Супермаркет закрывается!'},
+  noList:{es:'¡Ay! Ya no puedo mirar la lista…', ru:'Ой! Больше нельзя смотреть список…'},
+  noBat:{es:'¡Me quedo sin batería!', ru:'У меня садится батарея!'}
+};
+
+/* ===================================================================== */
+const root = document.getElementById('smg');
+const stage = document.getElementById('smg-stage');
+const hud = document.getElementById('smg-hud');
+const modal = document.getElementById('smg-modal');
+const mbox = document.getElementById('smg-mbox');
+const BY = {}; DEPTS.forEach(d => d.items.forEach(p => { p.dept = d.id; BY[p.id] = p; }));
+const TARGETS = Object.values(BY).filter(p => p.target).map(p => p.id);
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+const euro = n => n.toFixed(2).replace('.', ',') + ' euros';
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ICON = {
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+  till:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+
+let S = null; // состояние текущей игры
+
+function newState(mode) {
+  const order = {}; DEPTS.forEach(d => { order[d.id] = shuffle(d.items.map(p => p.id)); });
+  return { mode, time: CONFIG.time, timer: null, dept: DEPTS[0].id, order, cart: [], sel: null,
+    listLeft: CONFIG.listOpens || Infinity, audioLeft: CONFIG.audioListens, batIdx: 0, audio: null,
+    answers: [], step: 0, moodTimer: null, warned: false, over: false };
+}
+
+/* ---------- HUD ---------- */
+function renderHud() {
+  if (!S) { hud.innerHTML = ''; return; }
+  const warn = S.time <= 60 && !S.over ? ' warn' : '';
+  let res = S.mode === 'easy' ? (CONFIG.listOpens ? `Lista: ${S.listLeft}/${CONFIG.listOpens}` : '') : `Batería ${CONFIG.battery[S.batIdx]}%`;
+  hud.innerHTML = `<span class="smg-pill${warn}" id="smg-timer">⏱ ${fmtTime(S.time)}</span>` + (res ? `<span class="smg-pill">${res}</span>` : '');
+}
+
+function startTimer() {
+  clearInterval(S.timer);
+  S.timer = setInterval(() => {
+    S.time--;
+    renderHud();
+    if (S.time <= 60 && !S.warned) { S.warned = true; mood('lost', LINES.late, true); }
+    if (S.time <= 0) { S.time = 0; stopTimer(); timeUp(); }
+  }, 1000);
+}
+function stopTimer() { clearInterval(S.timer); S.timer = null; S.over = true; renderHud(); }
+
+/* ---------- модалка ---------- */
+function openModal(html) { mbox.innerHTML = html; modal.classList.add('on'); }
+function closeModal() { modal.classList.remove('on'); mbox.innerHTML = ''; }
+
+/* ---------- старт ---------- */
+function renderStart() {
+  if (S) { clearInterval(S.timer); stopAudio(); }
+  S = null; renderHud();
+  stage.innerHTML = `
+  <div class="smg-screen" style="background-image:url('${CONFIG.tillBg}')">
+    <div class="smg-card">
+      <div class="smg-start">
+        <img class="smg-photo" src="${IMG.albertoHappy}" alt="Alberto">
+        <div>
+          <h2>¡Misión Supermercado!</h2>
+          <p>Blanca ha mandado a Alberto al súper. El súper cierra en ${Math.round(CONFIG.time / 60)} minutos y a Alberto le queda muy poca batería.</p>
+          <p class="smg-ru">Помогите Альберто купить всё по списку Бланки — и не попасться на коварные слова. Тапните по продукту на полке, потом по корзине. Передумали — тапните по товару в корзине, и он вернётся на полку. В конце — разговор на кассе: отвечайте вежливо!</p>
+        </div>
+      </div>
+      <div class="smg-modes">
+        <button class="smg-mode" data-mode="easy"><strong>Modo fácil</strong><span>${CONFIG.listOpens ? `Список покупок Бланки — можно открыть ${CONFIG.listOpens} раза` : 'Список покупок, написанный Бланкой от руки, — смотрите сколько угодно'}</span></button>
+        <button class="smg-mode hard" data-mode="hard"><strong>Modo difícil</strong><span>Только голосовое от Бланки — телефон почти разряжен, хватит на ${CONFIG.audioListens} прослушивания</span></button>
+      </div>
+    </div>
+  </div>`;
+  stage.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => startGame(b.dataset.mode)));
+}
+
+function startGame(mode) {
+  S = newState(mode);
+  renderShop();
+  startTimer();
+  renderHud();
+  mood('happy', rnd(LINES.start));
+}
+
+/* ---------- магазин ---------- */
+function renderShop() {
+  const d = DEPTS.find(x => x.id === S.dept);
+  const resBtn = S.mode === 'easy'
+    ? `<button class="smg-btn cream" id="smg-res">${resLabel()}</button>`
+    : `<button class="smg-btn cream" id="smg-res">${resLabel()}</button>`;
+  stage.innerHTML = `
+  <nav class="smg-depts" id="smg-depts" aria-label="Secciones"></nav>
+  <div class="smg-scene" id="smg-scene" style="background-image:url('${d.bg}')">
+    <div class="smg-shelves" id="smg-shelves"></div>
+    <div class="smg-alb"><div class="smg-bubble" id="smg-bubble"></div><img id="smg-alberto" src="${IMG.albertoHappy}" alt="Alberto"></div>
+    <div class="smg-bask"><div class="smg-hint" id="smg-hint">Ahora toca la cesta</div>
+      <button class="smg-basket" id="smg-basket" aria-label="Cesta"><img src="${CONFIG.basketImg}" alt=""><b id="smg-count">${S.cart.length}</b></button></div>
+  </div>
+  <div class="smg-bar">${resBtn}<button class="smg-btn red" id="smg-go">Ir a la caja ${ICON.till}</button></div>
+  <div class="smg-tray"><h4>En la cesta <span>· toca un producto para devolverlo a su sitio</span></h4><div class="smg-tray-items" id="smg-tray"></div></div>`;
+  renderDepts(); renderShelves(); renderTray();
+  document.getElementById('smg-basket').addEventListener('click', onBasket);
+  document.getElementById('smg-res').addEventListener('click', onResource);
+  document.getElementById('smg-go').addEventListener('click', confirmTill);
+}
+
+function renderDepts() {
+  const nav = document.getElementById('smg-depts'); if (!nav) return;
+  nav.innerHTML = DEPTS.map(d => {
+    const n = S.cart.filter(id => BY[id].dept === d.id).length;
+    return `<button class="smg-dept${d.id === S.dept ? ' on' : ''}" data-d="${d.id}">${esc(d.name)}${n ? `<span class="dot">${n}</span>` : ''}</button>`;
+  }).join('');
+  nav.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => goDept(b.dataset.d)));
+}
+
+function goDept(id) {
+  if (id === S.dept) return;
+  S.dept = id; S.sel = null;
+  const d = DEPTS.find(x => x.id === id);
+  document.getElementById('smg-scene').style.backgroundImage = `url('${d.bg}')`;
+  renderDepts(); renderShelves(); setHint(false);
+}
+
+function renderShelves() {
+  const box = document.getElementById('smg-shelves'); if (!box) return;
+  box.innerHTML = S.order[S.dept].map(id => {
+    const p = BY[id], gone = S.cart.includes(id);
+    return `<button class="smg-slot${gone ? ' gone' : ''}${S.sel === id ? ' sel' : ''}" data-id="${id}" ${gone ? 'tabindex="-1" aria-disabled="true"' : ''} aria-label="Producto"><img src="${p.img}" alt=""></button>`;
+  }).join('');
+  box.querySelectorAll('.smg-slot').forEach(b => b.addEventListener('click', () => onProduct(b.dataset.id)));
+}
+
+function renderTray() {
+  const t = document.getElementById('smg-tray'); if (!t) return;
+  t.innerHTML = S.cart.length
+    ? S.cart.map(id => `<button class="smg-thumb" data-id="${id}" aria-label="Devolver"><img src="${BY[id].img}" alt=""></button>`).join('')
+    : '<span class="smg-empty">La cesta está vacía.</span>';
+  t.querySelectorAll('.smg-thumb').forEach(b => b.addEventListener('click', () => onReturn(b.dataset.id, b)));
+  const c = document.getElementById('smg-count'); if (c) c.textContent = S.cart.length;
+}
+
+function setHint(on) {
+  const h = document.getElementById('smg-hint'), b = document.getElementById('smg-basket');
+  if (h) h.classList.toggle('on', on); if (b) b.classList.toggle('ready', on);
+}
+
+function mood(kind, line, sticky) {
+  const img = document.getElementById('smg-alberto'), bub = document.getElementById('smg-bubble');
+  if (!img) return;
+  const src = kind === 'lost' ? IMG.albertoLost : kind === 'calm' ? IMG.albertoCalm : kind === 'think' ? IMG.albertoThink : IMG.albertoHappy;
+  img.src = src;
+  img.classList.add('bump'); setTimeout(() => img.classList.remove('bump'), 250);
+  if (line !== undefined) {
+    const L = typeof line === 'string' ? { es: line } : line;
+    bub.innerHTML = esc(L.es) + (S.mode === 'easy' && L.ru ? `<small>${esc(L.ru)}</small>` : '');
+  }
+  clearTimeout(S.moodTimer);
+  if (!sticky) S.moodTimer = setTimeout(() => {
+    const i = document.getElementById('smg-alberto'); if (!i) return;
+    i.src = S.time <= 60 ? IMG.albertoLost : IMG.albertoHappy;
+  }, 1800);
+}
+
+function onProduct(id) {
+  if (S.cart.includes(id)) return;
+  S.sel = S.sel === id ? null : id;
+  renderShelves(); setHint(!!S.sel);
+  if (S.sel) mood('think', rnd(LINES.pick), true);
+}
+
+function onBasket() {
+  if (!S.sel) { mood('lost', LINES.noSel); bounce(); return; }
+  const id = S.sel, slot = document.querySelector(`.smg-slot[data-id="${id}"] img`), basket = document.getElementById('smg-basket');
+  S.sel = null; S.cart.push(id); setHint(false);
+  fly(BY[id].img, slot, basket, () => { renderTray(); bounce(); });
+  renderShelves(); renderDepts();
+  mood('calm', rnd(LINES.add));
+}
+
+function onReturn(id, thumbEl) {
+  S.cart = S.cart.filter(x => x !== id);
+  const from = thumbEl.querySelector('img');
+  const fromRect = from.getBoundingClientRect();
+  renderTray(); renderDepts();
+  let to = BY[id].dept === S.dept ? document.querySelector(`.smg-slot[data-id="${id}"] img`) : document.querySelector(`.smg-dept[data-d="${BY[id].dept}"]`);
+  fly(BY[id].img, fromRect, to, () => renderShelves());
+  mood('lost', rnd(LINES.back));
+}
+
+function bounce() {
+  const b = document.getElementById('smg-basket'); if (!b) return;
+  b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce');
+}
+
+/* полёт товара: from — элемент или DOMRect, to — элемент */
+function fly(src, from, to, done) {
+  const fr = from && from.getBoundingClientRect ? from.getBoundingClientRect() : from;
+  const tr = to ? to.getBoundingClientRect() : null;
+  if (reduced || !fr || !tr || !Element.prototype.animate) { done && done(); return; }
+  const g = document.createElement('img');
+  g.src = src; g.className = 'smg-ghost';
+  const size = Math.max(48, Math.min(fr.width, 90));
+  Object.assign(g.style, { left: (fr.left + fr.width / 2 - size / 2) + 'px', top: (fr.top + fr.height / 2 - size / 2) + 'px', width: size + 'px', height: size + 'px' });
+  document.body.appendChild(g);
+  const dx = (tr.left + tr.width / 2) - (fr.left + fr.width / 2), dy = (tr.top + tr.height / 2) - (fr.top + fr.height / 2);
+  const anim = g.animate([
+    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+    { transform: `translate(${dx * .5}px,${dy * .5 - 70}px) scale(1.05)`, opacity: 1, offset: .5 },
+    { transform: `translate(${dx}px,${dy}px) scale(.45)`, opacity: .2 }
+  ], { duration: 600, easing: 'ease-in-out' });
+  anim.onfinish = () => { g.remove(); done && done(); };
+}
+
+/* ---------- список / голосовое ---------- */
+function resLabel() {
+  if (S.mode === 'easy') return `${ICON.list}Ver la lista` + (CONFIG.listOpens ? ` (${S.listLeft})` : '');
+  return `${ICON.play}Nota de voz de Blanca (${S.audioLeft})`;
+}
+function refreshRes() {
+  renderHud();
+  const r = document.getElementById('smg-res'); if (r) r.innerHTML = resLabel();
+}
+
+function onResource() {
+  if (S.mode === 'easy') {
+    if (!S.listLeft) { mood('lost', LINES.noList); return; }
+    if (CONFIG.listOpens) S.listLeft--;
+    const note = !CONFIG.listOpens ? '' : S.listLeft ? `Список можно открыть ещё ${S.listLeft} раз(а)` : 'Это был последний раз — запоминайте!';
+    openModal(`<h3>Lista de la compra de Blanca</h3><img src="${CONFIG.listImg}" alt="Lista de la compra">
+      ${note ? `<p class="smg-ru">${note}</p>` : ''}<button class="smg-btn gold" id="smg-close">Cerrar</button>`);
+    document.getElementById('smg-close').addEventListener('click', closeModal);
+    refreshRes();
+  } else {
+    openPlayer();
+  }
+}
+
+/* ---------- голосовое Бланки ----------
+   Сначала пробуем обычный <audio>. Если страница запрещает его (так бывает во встроенных
+   превью и на некоторых платформах), играем то же сообщение через Web Audio. */
+let AUDIO_BYTES = null, AUDIO_URL = null; const G = {};
+function audioBytes() {
+  if (AUDIO_BYTES) return AUDIO_BYTES;
+  const src = CONFIG.audio || '';
+  if (src.indexOf('data:') !== 0) return null;
+  const bin = atob(src.slice(src.indexOf(',') + 1)), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return (AUDIO_BYTES = u);
+}
+function audioUrl() {                       // data: → blob: (Safari плохо играет большие data:-аудио)
+  if (AUDIO_URL) return AUDIO_URL;
+  try { const b = audioBytes(); AUDIO_URL = b ? URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })) : CONFIG.audio; }
+  catch (e) { AUDIO_URL = CONFIG.audio; }
+  return AUDIO_URL;
+}
+function getAudio() {
+  if (S.audio) return S.audio;
+  const au = new Audio(); au.preload = 'auto';
+  ['timeupdate', 'play', 'pause', 'loadedmetadata'].forEach(ev => au.addEventListener(ev, updatePlayer));
+  au.addEventListener('ended', onAudioEnd);
+  au.addEventListener('error', () => { S.useWA = true; });   // <audio> заблокирован — дальше Web Audio
+  try { au.src = audioUrl(); } catch (e) { S.useWA = true; }
+  S.audio = au; return au;
+}
+function onAudioEnd() { S.resumable = false; if (S.wa) S.wa.offset = 0; updatePlayer(); if (!S.audioLeft) mood('lost', LINES.noBat); }
+
+function waCtx() {
+  if (!G.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) G.ctx = new C(); }
+  if (G.ctx && G.ctx.state === 'suspended') { try { G.ctx.resume(); } catch (e) {} }
+  return G.ctx;
+}
+async function waStart(offset) {
+  const ctx = waCtx(); if (!ctx) throw new Error('NoWebAudio');
+  if (ctx.state !== 'running') await ctx.resume();
+  if (!G.waBuf) {
+    let bytes = audioBytes();
+    if (!bytes) bytes = new Uint8Array(await (await fetch(CONFIG.audio)).arrayBuffer());
+    const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    G.waBuf = await new Promise((res, rej) => ctx.decodeAudioData(copy, res, rej));
+  }
+  waHalt();
+  const src = ctx.createBufferSource(); src.buffer = G.waBuf; src.connect(ctx.destination);
+  S.wa = { src, startAt: ctx.currentTime - offset, offset, playing: true };
+  src.onended = () => { if (S.wa && S.wa.src === src && S.wa.playing) { S.wa.playing = false; clearInterval(S.waTick); onAudioEnd(); } };
+  src.start(0, offset);
+  clearInterval(S.waTick); S.waTick = setInterval(updatePlayer, 250);
+  updatePlayer();
+}
+function waHalt() {
+  if (!S.wa || !S.wa.playing) return;
+  S.wa.offset = G.ctx.currentTime - S.wa.startAt; S.wa.playing = false;
+  try { S.wa.src.stop(); } catch (e) {}
+  clearInterval(S.waTick);
+}
+function isPlaying() { return S.useWA ? !!(S.wa && S.wa.playing) : !!(S.audio && !S.audio.paused && !S.audio.ended); }
+function curTime() { return S.useWA ? (S.wa ? (S.wa.playing ? G.ctx.currentTime - S.wa.startAt : S.wa.offset) : 0) : (S.audio ? S.audio.currentTime || 0 : 0); }
+function curDur() { return S.useWA ? (G.waBuf ? G.waBuf.duration : 0) : (S.audio && isFinite(S.audio.duration) ? S.audio.duration : 0); }
+
+function playerMsg(t) { const m = document.getElementById('smg-pinfo'); if (m) { m.textContent = t; m.dataset.err = '1'; } }
+function openPlayer() {
+  getAudio();
+  openModal(`<h3>Nota de voz de Blanca</h3>${CONFIG.voiceImg ? `<img src="${CONFIG.voiceImg}" alt="">` : ''}
+    <div class="smg-player"><button class="smg-btn red" id="smg-play"></button>
+      <div class="smg-prog"><i id="smg-progbar"></i></div><span id="smg-ptime">0:00</span></div>
+    <p class="smg-ru" id="smg-pinfo"></p>
+    <button class="smg-btn gold" id="smg-close">Volver a las compras</button>`);
+  document.getElementById('smg-close').addEventListener('click', closeModal);
+  document.getElementById('smg-play').addEventListener('click', togglePlay);
+  updatePlayer();
+}
+function startAt(offset, isNew) {
+  const fail = e => {
+    if (isNew) { S.audioLeft++; S.batIdx = Math.max(0, S.batIdx - 1); S.resumable = false; }
+    refreshRes(); updatePlayer();
+    playerMsg('El audio no se ha podido reproducir (' + ((e && e.name) || 'error') + '). Откройте игру в другом браузере.');
+  };
+  const viaWA = () => waStart(offset).catch(fail);
+  if (S.useWA) { viaWA(); return; }
+  const au = getAudio();
+  if (isNew) { try { au.currentTime = 0; } catch (e) {} }   // при «Seguir» не перематываем
+  let pr; try { pr = au.play(); } catch (e) { S.useWA = true; viaWA(); return; }
+  if (pr && pr.catch) pr.catch(() => { S.useWA = true; viaWA(); });
+}
+function togglePlay() {
+  waCtx();                                   // «разблокировать» звук внутри клика
+  if (isPlaying()) { if (S.useWA) { waHalt(); updatePlayer(); } else S.audio.pause(); return; }
+  if (S.resumable) { startAt(curTime(), false); return; }   // продолжение — бесплатно
+  if (!S.audioLeft) { mood('lost', LINES.noBat); updatePlayer(); return; }
+  S.audioLeft--; S.batIdx = Math.min(S.batIdx + 1, CONFIG.battery.length - 1); S.resumable = true;
+  startAt(0, true);
+  refreshRes(); updatePlayer();
+}
+function updatePlayer() {
+  const btn = document.getElementById('smg-play');
+  if (!S || !btn) { if (S) refreshRes(); return; }
+  const playing = isPlaying();
+  btn.innerHTML = playing ? '❚❚ Pausa' : S.resumable ? `${ICON.play}Seguir` : `${ICON.play}Escuchar`;
+  btn.disabled = !playing && !S.resumable && !S.audioLeft;
+  const d = curDur(), t = curTime();
+  const bar = document.getElementById('smg-progbar'); if (bar) bar.style.width = (d ? Math.min(100, t / d * 100) : 0) + '%';
+  const tm = document.getElementById('smg-ptime'); if (tm) tm.textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const info = document.getElementById('smg-pinfo');
+  if (info && (!info.dataset.err || playing)) {
+    delete info.dataset.err;
+    info.textContent = playing || S.resumable
+      ? `Можно закрыть окно — сообщение продолжит играть. Осталось прослушиваний: ${S.audioLeft}`
+      : S.audioLeft ? `Батарея ${CONFIG.battery[S.batIdx]}% — хватит ещё на ${S.audioLeft} прослушивани${S.audioLeft === 1 ? 'е' : 'я'}.` : 'Телефон разрядился. Больше послушать не получится.';
+  }
+  refreshRes();
+}
+function stopAudio() {
+  if (!S) return;
+  if (S.audio) { try { S.audio.pause(); } catch (e) {} }
+  if (S.wa) waHalt();
+}
+
+/* ---------- переход на кассу ---------- */
+function confirmTill() {
+  openModal(`<h3>¿Vamos a la caja?</h3><p>En la cesta hay <b>${S.cart.length}</b> producto(s).</p>
+    <p class="smg-ru">После кассы вернуться в зал уже нельзя.</p>
+    <button class="smg-btn ghost" id="smg-no" style="color:var(--green);border-color:var(--green)">Seguir comprando</button>
+    <button class="smg-btn red" id="smg-yes">Sí, a la caja</button>`);
+  document.getElementById('smg-no').addEventListener('click', closeModal);
+  document.getElementById('smg-yes').addEventListener('click', () => { closeModal(); stopAudio(); stopTimer(); renderTill(); });
+}
+
+function timeUp() {
+  stopAudio();
+  openModal(`<h3>¡El súper cierra!</h3><img src="${IMG.albertoLost}" alt="" style="width:110px">
+    <p>Se acabó el tiempo. Alberto va a la caja con lo que tiene.</p>${S.mode === 'easy' ? '<p class="smg-ru">Время вышло. Альберто идёт на кассу с тем, что успел взять.</p>' : ''}
+    <button class="smg-btn red" id="smg-ok">A la caja</button>`);
+  document.getElementById('smg-ok').addEventListener('click', () => { closeModal(); renderTill(); });
+}
+
+/* ---------- касса ---------- */
+function renderTill() {
+  S.step = 0; S.answers = [];
+  stage.innerHTML = `
+  <div class="smg-till" style="background-image:url('${CONFIG.tillBg}')">
+    <div class="smg-till-head"><span>En la caja</span><span class="smg-pill" id="smg-prog"></span></div>
+    <div class="smg-chat" id="smg-chat" aria-live="polite"></div>
+    <div class="smg-answers" id="smg-ans"></div>
+  </div>`;
+  askStep();
+}
+
+function total() { return S.cart.reduce((s, id) => s + (BY[id].price || 0), 0); }
+
+function say(cls, who, text) {
+  const chat = document.getElementById('smg-chat'); if (!chat) return;
+  const m = document.createElement('div'); m.className = 'smg-msg ' + cls;
+  m.innerHTML = (who ? `<small>${esc(who)}</small>` : '') + esc(text);
+  chat.appendChild(m); chat.scrollTop = chat.scrollHeight;
+}
+
+function askStep() {
+  const st = TILL[S.step];
+  document.getElementById('smg-prog').textContent = `${S.step + 1}/${TILL.length}`;
+  say('', CONFIG.cashier, st.q.replace('{total}', euro(total())));
+  const ans = document.getElementById('smg-ans');
+  const opts = shuffle(st.a);
+  ans.innerHTML = opts.map((o, i) => `<button class="smg-opt" data-i="${i}">${esc(o.t)}</button>`).join('');
+  ans.querySelectorAll('.smg-opt').forEach(b => b.addEventListener('click', () => {
+    const o = opts[+b.dataset.i];
+    ans.innerHTML = '';
+    S.answers.push({ step: S.step, pick: o });
+    say('me', 'Alberto', o.t);
+    setTimeout(() => {
+      say('note', '', o.s === 2 ? `(${CONFIG.cashier} sonríe)` : o.s === 1 ? `(${CONFIG.cashier} asiente)` : `(${CONFIG.cashier} levanta una ceja)`);
+      S.step++;
+      setTimeout(() => {
+        if (S.step < TILL.length) askStep();
+        else {
+          document.getElementById('smg-prog').textContent = '✓';
+          ans.innerHTML = `<button class="smg-btn gold" id="smg-home">Volver a casa con Blanca ${ICON.till}</button>`;
+          document.getElementById('smg-home').addEventListener('click', renderResult);
+        }
+      }, 650);
+    }, 450);
+  }));
+}
+
+/* ---------- итог ---------- */
+function renderResult() {
+  const right = S.cart.filter(id => BY[id].target);
+  const wrong = S.cart.filter(id => !BY[id].target);
+  const missed = TARGETS.filter(id => !S.cart.includes(id));
+  const polite = S.answers.reduce((s, a) => s + a.pick.s, 0), politeMax = TILL.length * 2;
+  const timePts = Math.round(Math.floor(S.time / 10) * CONFIG.ptsPer10sec * right.length / TARGETS.length); // бонус за время пропорционален правильным покупкам
+  const prodPts = Math.max(0, right.length * CONFIG.ptsRight + wrong.length * CONFIG.ptsWrong);
+  const sum = prodPts + polite * CONFIG.ptsPolite + timePts;
+  const perfect = right.length === TARGETS.length && !wrong.length;
+  const good = !perfect && right.length >= TARGETS.length - 3 && wrong.length <= 2;
+
+  let words = perfect
+    ? `¡Alberto, mi amor! ¡Increíble! Has traído los ${TARGETS.length} productos de la lista, ni uno más ni uno menos. ¡Eres un sol!`
+    : good ? '¡Casi perfecto, cariño! Pero… ¿qué es esto? Bueno, por esta vez te perdono.'
+    : '¡Alberto Joaquín! ¿Pero qué has traído? ¡Te pedí una cosa muy simple! ¡Menudo desastre!';
+  let wordsRu = perfect
+    ? `Альберто, любимый! Невероятно! Ты принёс все ${TARGETS.length} продуктов из списка — ни больше ни меньше. Ты просто солнышко!`
+    : good ? 'Почти идеально, дорогой! Но… а это что такое? Ладно, на этот раз прощаю.'
+    : 'Альберто Хоакин! Что ты принёс?! Я просила о такой простой вещи! Ну просто катастрофа!';
+  if (polite <= politeMax / 2) { words += ` Y, por cierto, me ha escrito ${CONFIG.cashier}, la cajera: dice que estuviste un poco seco con ella…`; wordsRu += ` И кстати, мне написала ${CONFIG.cashier}, кассирша: говорит, ты был с ней суховат…`; }
+  else if (polite === politeMax) { words += ` ¡Ah! Y ${CONFIG.cashier} dice que eres un encanto.`; wordsRu += ` Ах да! ${CONFIG.cashier} говорит, что ты просто прелесть.`; }
+
+  const row = (id, cls, text) => `<div class="smg-row ${cls}"><img src="${BY[id].img}" alt=""><p>${text}</p></div>`;
+  const wrongHtml = wrong.map(id => {
+    const p = BY[id], t = p.trap ? BY[p.trap] : null;
+    return row(id, 'bad', `<b>${esc(p.es)}</b> — ${esc(p.ru)}.<br>${p.tip ? esc(p.tip) : t ? `В списке было: <b>${esc(t.list || t.es)}</b> — ${esc(t.ru)}.` : 'Этого не было в списке.'}`);
+  }).join('');
+  const missHtml = missed.map(id => row(id, 'miss', `<b>${esc(BY[id].list || BY[id].es)}</b> — ${esc(BY[id].ru)}`)).join('');
+  const rightHtml = right.map(id => row(id, 'ok', `<b>${esc(BY[id].es)}</b> — ${esc(BY[id].ru)}`)).join('');
+  const polHtml = S.answers.map(a => {
+    const st = TILL[a.step], best = st.a.filter(o => o.s === 2).map(o => o.t);
+    return `<div class="smg-pol s${a.pick.s}">${esc(st.q.replace('{total}', 'X euros'))}<br>Ответ Альберто: <q>${esc(a.pick.t)}</q> · ${a.pick.s}/2<br>${esc(a.pick.why)}${a.pick.s < 2 ? `<br>Лучше: <q>${esc(best[0])}</q>` : ''}</div>`;
+  }).join('');
+
+  stage.innerHTML = `
+  <div class="smg-result">
+    <div class="smg-blanca"><img src="${perfect ? IMG.blancaHappy : IMG.blancaAngry}" alt="Blanca"><div class="smg-quote">${esc(words)}${S.mode === 'easy' ? `<small>${esc(wordsRu)}</small>` : ''}</div></div>
+    <div class="smg-scores">
+      <div class="smg-score"><small>Productos</small><b>${right.length}/${TARGETS.length}</b></div>
+      <div class="smg-score"><small>Errores</small><b>${wrong.length}</b></div>
+      <div class="smg-score"><small>Cortesía</small><b>${polite}/${politeMax}</b></div>
+      <div class="smg-score total"><small>Puntos</small><b>${sum}</b></div>
+    </div>
+    <p class="smg-ru">Баллы: ${CONFIG.ptsRight} за каждый верный продукт, ${CONFIG.ptsWrong} за лишний, ${CONFIG.ptsPolite} за каждый балл вежливости, бонус за оставшееся время (${fmtTime(S.time)}) — пропорционально верным покупкам.</p>
+    <div class="smg-sec">
+      ${wrong.length ? `<h3>Коварные слова: что пошло не так</h3>${wrongHtml}` : ''}
+      ${missed.length ? `<h3>Забыли купить</h3>${missHtml}` : ''}
+      ${right.length ? `<h3>Купили правильно</h3>${rightHtml}` : ''}
+      <h3>Разговор на кассе</h3>${polHtml}
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="smg-btn red" id="smg-again">Jugar de nuevo</button></div>
+  </div>`;
+  document.getElementById('smg-again').addEventListener('click', renderStart);
+  root.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+}
+
+const logo = document.getElementById('smg-logo'); if (logo && A.logo) logo.src = A.logo; else if (logo) logo.remove();
+modal.addEventListener('click', e => { if (e.target === modal && !document.getElementById('smg-ok') && !document.getElementById('smg-yes')) closeModal(); });
+renderStart();
+
+}
+</script>
+<!-- ======================= ВСТАВЛЯТЬ ДО СЮДА ======================= -->
+</body>
+</html>
