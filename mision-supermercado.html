@@ -203,11 +203,13 @@
    ===================================================================== */
 /* =====================================================================
    КАРТИНКИ И ЗВУК
-   Сейчас все картинки и звук берутся из папки img в репозитории GitHub
-   (адрес в BASE). Если очистить BASE (''), игра возьмёт старые ссылки из LINKS
-   (postimg) — но для новых картинок там ссылок нет.
+   Все картинки и звук берутся из папки «img 2» в репозитории GitHub
+   kseniaespanol-sys/reto_supermercado_juego через jsDelivr (адрес в BASE).
+   В адресе стоит номер сохранения (commit) 11669e1…, поэтому файлы всегда
+   те, что загружены 18 декабря. Если замените картинки на GitHub, впишите
+   в BASE номер нового сохранения. Старые ссылки LINKS (postimg) не используются.
    ===================================================================== */
-const BASE = 'https://cdn.jsdelivr.net/gh/kseniaespanol-sys/reto_supermercado_juego@main/img/';
+const BASE = 'https://cdn.jsdelivr.net/gh/kseniaespanol-sys/reto_supermercado_juego@11669e188b04f23b849d43580d3002867608a361/img%202/';
 const LINKS = {
   jamonecitos: 'https://i.postimg.cc/BXBqpKcj/jamonecitos-de-pollo.png',
   jamon_cocido: 'https://i.postimg.cc/YhzpRWf7/jamo-n-cocido-de-pollo.png',
